@@ -228,10 +228,136 @@
   line-height: 1.5;
 }
 
+/* Message Attachments */
+.message-attachments {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.message-attachment {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.attachment-image {
+  max-width: 300px;
+  max-height: 250px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: block;
+}
+
+.attachment-image:hover {
+  opacity: 0.9;
+}
+
+.attachment-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 8px;
+  text-decoration: none;
+  color: #333;
+  transition: background 0.2s;
+}
+
+.attachment-file:hover {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.attachment-icon {
+  font-size: 20px;
+}
+
+.attachment-name {
+  font-size: 13px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 150px;
+}
+
+.attachment-size {
+  font-size: 11px;
+  color: #888;
+}
+
+/* Attachment Preview Bar (before sending) */
+.attachment-preview-bar {
+  display: flex;
+  gap: 10px;
+  padding: 12px;
+  background: #f8f9fb;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+  border: 2px dashed #ddd;
+}
+
+.attachment-preview-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  padding: 6px 10px;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  max-width: 250px;
+}
+
+.attachment-thumb {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.attachment-file-icon {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f0f0f0;
+  border-radius: 6px;
+  font-size: 20px;
+}
+
+.attachment-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.attachment-remove {
+  background: none;
+  border: none;
+  font-size: 14px;
+  color: #999;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 50%;
+  transition: all 0.2s;
+}
+
+.attachment-remove:hover {
+  background: #fee2e2;
+  color: #ef4444;
+}
+
 /* Reply Box */
 .reply-box {
   border-top: 1px solid #eee;
   padding-top: 16px;
+}
+
+.reply-input-row {
+  width: 100%;
 }
 
 .reply-box textarea {
@@ -255,8 +381,31 @@
   color: #aaa;
 }
 
-.send-btn {
+.reply-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin-top: 10px;
+}
+
+.attach-btn {
+  padding: 10px 18px;
+  background: #f3f4f6;
+  color: #333;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.attach-btn:hover {
+  background: #e5e7eb;
+  border-color: #bbb;
+}
+
+.send-btn {
   padding: 10px 24px;
   background: #3b82f6;
   color: #fff;
@@ -266,6 +415,7 @@
   font-weight: 600;
   cursor: pointer;
   transition: background 0.2s;
+  margin-left: auto;
 }
 
 .send-btn:hover {

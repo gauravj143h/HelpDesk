@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { getTicketById } from '../service/ticketService'
+import { changeticketstatus, getTicketById } from '../service/ticketService'
 import { useAuth } from '../context/AuthContext'
 import './Ticket.css'
+import { GetMessages, SendMessage } from '../service/messageService'
 
 function Ticket() {
   const { id } = useParams();
@@ -18,32 +19,7 @@ function Ticket() {
   const [attachments, setAttachments] = useState([]);
 
   // Mock conversation data (will be replaced with real API later)
-  const [messages, setMessages] = useState([
-    {
-      id: 1,
-      sender: 'jaddu@company.com',
-      role: 'USER',
-      text: 'I am facing this issue since morning. Please help.',
-      time: '2026-10-26 09:30 AM',
-      attachments: [],
-    },
-    {
-      id: 2,
-      sender: 'support@company.com',
-      role: 'SUPPORT_AGENT',
-      text: 'Hi, I am looking into this. Can you share a screenshot?',
-      time: '2026-10-26 10:15 AM',
-      attachments: [],
-    },
-    {
-      id: 3,
-      sender: 'jaddu@company.com',
-      role: 'USER',
-      text: 'Sure, here it is. The error appears when I click submit.',
-      time: '2026-10-26 10:30 AM',
-      attachments: [],
-    },
-  ]);
+  const [messages, setMessages] = useState([]);
 
   useEffect(() => {
     getTicketById(id)
@@ -54,6 +30,12 @@ function Ticket() {
       .catch(error => console.log(error))
       .finally(() => setLoading(false));
   }, [id]);
+
+  useEffect(() => {
+  GetMessages(id)
+    .then(data => setMessages(data))
+    .catch(error => console.log(error));
+}, [id]);
 
   // Auto-scroll to bottom when new messages are added
   useEffect(() => {
@@ -123,32 +105,17 @@ function Ticket() {
     return '📎';
   }
 
-  function handleSendReply() {
+  async function handleSendReply() {
     if (!replyText.trim() && attachments.length === 0) return;
-
-    // For now just add to local state (no backend yet)
-    const newMessage = {
-      id: messages.length + 1,
-      sender: user.email,
-      role: user.role,
-      text: replyText,
-      time: new Date().toLocaleString(),
-      attachments: attachments.map(att => ({
-        name: att.name,
-        size: att.size,
-        type: att.type,
-        preview: att.preview,
-        // When backend is ready, this will be the URL from server
-        url: att.preview || '#',
-      })),
-    };
-    setMessages([...messages, newMessage]);
-    setReplyText('');
+    const rawFiles = attachments.map(a => a.file);
+    await SendMessage(replyText,user.id,id,rawFiles);
+    setReplyText('')
     setAttachments([]);
+    GetMessages(id).then(data => setMessages(data));
   }
 
   function handleStatusChange(newStatus) {
-    // For now just update local state (will connect to backend later)
+    changeticketstatus(id,newStatus)
     setStatus(newStatus);
   }
 
@@ -235,27 +202,26 @@ function Ticket() {
             {messages.map(msg => (
               <div
                 key={msg.id}
-                className={`message ${msg.sender === user.email ? 'message-mine' : 'message-other'}`}
+                className={`message ${msg.sender === user.id ? 'message-mine' : 'message-other'}`}
               >
                 <div className="message-header">
                   <span className="message-sender">{msg.sender}</span>
-                  <span className={`message-role role-${msg.role}`}>{msg.role}</span>
-                  <span className="message-time">{msg.time}</span>
+                  <span className="message-time">{msg.timestamp}</span>
                 </div>
-                {msg.text && <div className="message-text">{msg.text}</div>}
+                {msg.message && <div className="message-text">{msg.message}</div>}
 
                 {/* Show attachments in message */}
-                {msg.attachments && msg.attachments.length > 0 && (
+                {msg.files && msg.files.length > 0 && (
                   <div className="message-attachments">
-                    {msg.attachments.map((att, i) => (
+                    {msg.files.map((att, i) => (
                       <div key={i} className="message-attachment">
-                        {att.type.startsWith('image/') ? (
-                          <img src={att.preview || att.url} alt={att.name} className="attachment-image" />
+                        {att.filename.startsWith('image/') ? (
+                          <img src={att.filename} alt={att.filename} className="attachment-image" />
                         ) : (
-                          <a href={att.url} className="attachment-file" target="_blank" rel="noreferrer">
-                            <span className="attachment-icon">{getFileIcon(att.type)}</span>
-                            <span className="attachment-name">{att.name}</span>
-                            <span className="attachment-size">{formatFileSize(att.size)}</span>
+                          <a href={att.filename} className="attachment-file" target="_blank" rel="noreferrer">
+                            <span className="attachment-icon">{getFileIcon(att.filename)}</span>
+                            <span className="attachment-name">{att.filename}</span>
+                            <span className="attachment-size">{formatFileSize(att.filename)}</span>
                           </a>
                         )}
                       </div>

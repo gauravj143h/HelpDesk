@@ -5,7 +5,7 @@ const BASE_URL = 'http://localhost:8080/api/ticket';
 import { getToken, logout } from './authService';
 
 // Helper: builds headers with the JWT token included
-function authHeaders() {
+export function authHeaders() {
   const token = getToken();
   return {
     'Content-Type': 'application/json',
@@ -15,7 +15,7 @@ function authHeaders() {
 
 // Helper: check if the backend rejected us (401 = token expired or invalid)
 // If so, clear the token and send the user back to the login page
-function handleUnauthorized(response) {
+export function handleUnauthorized(response) {
   if (response.status === 401) {
     logout();
     window.location.href = '/login';
@@ -71,6 +71,17 @@ export async function getTicketById(ticketId) {
   if (!response.ok) throw new Error('Failed to fetch ticket');
 
   return await response.json();
+}
+
+export async function changeticketstatus(Id,Status) {
+  const response = await fetch(`${BASE_URL}/${Id}`,{
+    method:'PUT',
+    'Content-Type': 'application/json',
+    headers:authHeaders(),
+    body: JSON.stringify({
+    status: Status
+})
+  });
 }
 
 export async function createTicket(ticket, userId) {

@@ -47,6 +47,7 @@ export function AuthProvider({ children }) {
             email: claims.sub,
             role: claims.role,
           });
+          localStorage.setItem('token', token)
         }
       }
     }
@@ -72,7 +73,7 @@ export function AuthProvider({ children }) {
 
   // 3. Share these values with every component inside the Provider
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, logout, }}>
       {children}
     </AuthContext.Provider>
   );

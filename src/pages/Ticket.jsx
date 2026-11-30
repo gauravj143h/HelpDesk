@@ -213,19 +213,22 @@ function Ticket() {
                 {/* Show attachments in message */}
                 {msg.files && msg.files.length > 0 && (
                   <div className="message-attachments">
-                    {msg.files.map((att, i) => (
-                      <div key={i} className="message-attachment">
-                        {att.filename.startsWith('image/') ? (
-                          <img src={att.filename} alt={att.filename} className="attachment-image" />
-                        ) : (
-                          <a href={att.filename} className="attachment-file" target="_blank" rel="noreferrer">
-                            <span className="attachment-icon">{getFileIcon(att.filename)}</span>
-                            <span className="attachment-name">{att.filename}</span>
-                            <span className="attachment-size">{formatFileSize(att.filename)}</span>
-                          </a>
-                        )}
-                      </div>
-                    ))}
+                    {msg.files.map((att, i) => {
+                      const fileUrl = `http://localhost:8080/uploads/${encodeURIComponent(att.filename)}`;
+                      const isImage = att.filename.match(/\.(png|jpg|jpeg|gif|webp)$/i);
+                      return (
+                        <div key={i} className="message-attachment">
+                          {isImage ? (
+                            <img src={fileUrl} alt={att.filename} className="attachment-image" />
+                          ) : (
+                            <a href={fileUrl} className="attachment-file" target="_blank" rel="noreferrer">
+                              <span className="attachment-icon">📎</span>
+                              <span className="attachment-name">{att.filename}</span>
+                            </a>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
               </div>
